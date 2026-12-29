@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const source=fileURLToPath(new URL('.',import.meta.url));
+const text=f=>fs.readFileSync(source+f,'utf8'),b64=f=>fs.readFileSync(source+f).toString('base64');
+const images={};
+for(const key of ['站姿','坐姿','左鞋袜','右鞋袜'])images[key]='data:image/png;base64,'+b64(key+'.png');
+const js=['对话.js','房间.js','位置.js','动作.js','聊天.js','互动.js','赞助.js'].map(text).join('\n');
+let html=text('页面.html');
+for(let [key,value] of Object.entries({'@TIP@':b64('赞赏码.jpg'),'@CSS@':text('界面.css'),'@JS@':js,'@VOICES@':text('语音.json'),'@WOOD@':b64('地板.jpg'),'@PORTRAIT@':b64('头像.png'),'const surface=live2d':'const IMAGES='+JSON.stringify(images)+'; const surface=live2d'}))html=html.replaceAll(key,()=>value);
+fs.writeFileSync(source+'../index.html',html);
